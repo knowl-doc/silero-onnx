@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "silero-onnx"
+version = "0.1.0"
+description = "Minimal ONNX-only Silero VAD (no torch dependency)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "onnxruntime",
+]
+
+[tool.setuptools.packages.find]
+include = ["silero_onnx*"]
+
+[tool.setuptools.package-data]
+"silero_onnx.data" = ["*.onnx"]
