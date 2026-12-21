@@ -445,13 +445,19 @@ class VADBatcher:
         self.speech_pad_samples = sampling_rate * speech_pad_ms / 1000
         self._streams: dict = {}
 
-    def _new_state(self) -> dict:
+    def _new_state(self, min_silence_samples=None) -> dict:
         return {'state': np.zeros((2, 1, 128), dtype=np.float32),
                 'context': np.zeros((1, self.context_size), dtype=np.float32),
-                'triggered': False, 'temp_end': 0, 'current_sample': 0}
+                'triggered': False, 'temp_end': 0, 'current_sample': 0,
+                # per-stream silence-before-speech-end; falls back to the batcher default
+                'min_silence_samples': self.min_silence_samples if min_silence_samples is None
+                else min_silence_samples}
 
-    def add(self, sid) -> None:
-        self._streams[sid] = self._new_state()
+    def add(self, sid, min_silence_ms=None) -> None:
+        # Optional per-stream min-silence (e.g. per-model endpointing tightness): the
+        # speech-end gate in _step uses the stream's own value, not the batcher default.
+        mss = None if min_silence_ms is None else self.sampling_rate * min_silence_ms / 1000
+        self._streams[sid] = self._new_state(mss)
 
     def remove(self, sid) -> None:
         self._streams.pop(sid, None)
@@ -499,7 +505,7 @@ class VADBatcher:
         if (speech_prob < self.threshold - 0.15) and st['triggered']:
             if not st['temp_end']:
                 st['temp_end'] = st['current_sample']
-            if st['current_sample'] - st['temp_end'] < self.min_silence_samples:
+            if st['current_sample'] - st['temp_end'] < st['min_silence_samples']:
                 return None
             speech_end = st['temp_end'] + self.speech_pad_samples - self.window
             st['temp_end'] = 0
