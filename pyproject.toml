@@ -3,14 +3,21 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "silero-onnx"
+name = "silero-onnx-batched"
 version = "0.2.1"
-description = "Minimal ONNX-only Silero VAD (no torch dependency)"
+description = "Minimal ONNX-only Silero VAD with a batched multi-stream VADBatcher (no torch dependency)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+authors = [{ name = "Knowl" }]
 dependencies = [
     "numpy",
     "onnxruntime",
 ]
+
+[project.urls]
+Homepage = "https://github.com/knowl-doc/silero-onnx"
 
 [tool.setuptools.packages.find]
 include = ["silero_onnx*"]
