@@ -1,5 +1,11 @@
 # silero-onnx
 
+## Install
+
+```bash
+pip install silero-onnx-batched
+```
+
 Minimal ONNX-only [Silero VAD](https://github.com/snakers4/silero-vad) — no PyTorch dependency.
 
 Designed for lightweight, real-time voice activity detection on servers and edge devices where pulling in torch is undesirable.
